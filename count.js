@@ -10,8 +10,6 @@
   if (counted) {
     window.dataLayer = window.dataLayer || [];
     window.gtag = function () { dataLayer.push(arguments); };
-    // アドレスの「?」よりうしろは送らない
-    gtag('set', { page_location: location.origin + location.pathname });
     gtag('js', new Date());
     const tag = document.createElement('script');
     tag.async = true;

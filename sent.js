@@ -4,60 +4,75 @@
   const events = [];
   const $ = id => document.getElementById(id);
 
+  // 記録はすべてここを通る。訪問を数えるのに使うものだけを通す: 1回目の「開いた」、押したリンク、見ていた時間。
+  // スクロールしていなくても出る「下まで見た」などは送らない。
+  const kept = ['page_view', 'click', 'user_engagement'];
+  let viewed = false;
+
+  // このページのアドレス（dl）は「?」よりうしろを、来る前のページのアドレス（dr）はサイト名よりうしろを落とす
+  const plain = text => text.replace(/(^|[?&])(dl|dr)=([^&]*)/g, (all, before, name, value) => {
+    let at = '';
+    try { at = decodeURIComponent(value); } catch {}
+    return `${before}${name}=${encodeURIComponent(name === 'dl' ? at.split(/[?#]/)[0] : at.replace(/^([\w-]+:\/\/[^/?#]*).*$/, '$1/'))}`;
+  });
+
   // 1回の送信に、いくつかの出来事がまとまっていることがある（本文の1行が1つ）。記録の送信でなければ null
-  function read(url, body) {
-    const { pathname, searchParams } = new URL(url, location.href);
-    if (!pathname.endsWith('/g/collect')) return null;
-    const shared = Object.fromEntries(searchParams);
-    return (typeof body === 'string' ? body.trim() : '').split(/\r?\n/)
-      .map(line => ({ line, event: { ...shared, ...Object.fromEntries(new URLSearchParams(line)) } }));
-  }
-
-  // 訪問を数えるには「開いた」が1回あればよい。スクロールしていなくても出る「下まで見た」と、2回目からの「開いた」は送らない。
-  // 残った本文を返す。何も残らなければ false
   function sift(url, body) {
-    const all = read(url, body);
-    const left = all?.filter(({ event }) => event.en !== 'scroll' && !(event.en === 'page_view' && events.some(e => e.en === 'page_view')));
-    if (!all || left.length === all.length) return body;
-    return left.length > 0 && left.map(({ line }) => line).join('\r\n');
+    if (!new URL(url, location.href).pathname.endsWith('/g/collect')) return null;
+    url = plain(String(url));
+    const shared = Object.fromEntries(new URL(url, location.href).searchParams), lines = [], found = [];
+    for (const line of (typeof body === 'string' ? plain(body.trim()) : '').split(/\r?\n/)) {
+      const event = { ...shared, ...Object.fromEntries(new URLSearchParams(line)) }, view = event.en === 'page_view';
+      if (!kept.includes(event.en) || (view && viewed)) continue;
+      viewed ||= view;
+      lines.push(line);
+      found.push(event);
+    }
+    return { url, body: typeof body === 'string' ? lines.join('\r\n') : body, events: found };
   }
 
-  function keep(url, body) {
-    const all = read(url, body);
-    if (!all) return;
-    events.push(...all.map(({ event }) => event));
+  // 広告ブロックなどで止められたものは、送ったものに入れない
+  function keep(found, sent) {
+    if (!sent) {
+      if (found.some(e => e.en === 'page_view')) viewed = false;
+      return;
+    }
+    events.push(...found);
     show();
   }
 
-  // 広告ブロックなどで止められたものは数えない
   const { fetch, navigator } = window, beacon = navigator.sendBeacon;
   window.fetch = function (input, options) {
-    const url = input?.url || input, body = sift(url, options?.body);
-    if (body === false) return Promise.resolve(new Response(null, { status: 204 }));
-    const result = fetch.call(this, input, options && { ...options, body });
-    result.then(() => keep(url, body), () => {});
+    const record = sift(input?.url || input, options?.body);
+    if (!record) return fetch.apply(this, arguments);
+    if (!record.events.length) return Promise.resolve(new Response(null, { status: 204 }));
+    const result = fetch.call(this, record.url, { ...options, body: record.body });
+    result.then(() => keep(record.events, true), () => keep(record.events, false));
     return result;
   };
-  if (beacon) navigator.sendBeacon = function (url, data) {
-    const body = sift(url, data);
-    if (body === false) return true;
-    const sent = beacon.call(navigator, url, body);
-    if (sent) keep(url, body);
+  if (beacon) navigator.sendBeacon = function (url, body) {
+    const record = sift(url, body);
+    if (!record) return beacon.apply(navigator, arguments);
+    if (!record.events.length) return true;
+    const sent = beacon.call(navigator, record.url, record.body);
+    keep(record.events, sent);
     return sent;
   };
 
   const ua = navigator.userAgent;
   const find = (list, other) => (list.find(([pattern]) => pattern.test(ua)) || [, other])[1];
-  // 名前と版。版は、送った中身に細かい番号があればそれを使う
+  // 名前と版。送った中身にくわしいものがあれば、それを使う
   function browser(first) {
-    const [name, mark] = find([[/Edg/, ['Edge', 'Edg']], [/FxiOS/, ['Firefox', 'FxiOS']], [/Firefox/, ['Firefox', 'Firefox']], [/CriOS/, ['Chrome', 'CriOS']], [/Chrome/, ['Chrome', 'Chrome']], [/Safari/, ['Safari', 'Version']]], ['', '-']);
-    const full = decodeURIComponent(first.uafvl || '').split('|').map(b => b.split(';')).find(([n]) => name && n.includes(name))?.[1];
-    return [name, full || ua.match(new RegExp(mark + '/([\\d.]+)'))?.[1]].filter(Boolean).join(' ');
+    const brand = decodeURIComponent(first.uafvl || '').split('|').map(b => b.split(';')).find(([n]) => n && !/^Chromium$|Not.*Brand/i.test(n));
+    if (brand) return brand.join(' ').replace(/^(Google|Microsoft) /, '');
+    const [name, mark] = find([[/Edg/, ['Edge', 'Edg']], [/OPR/, ['Opera', 'OPR']], [/SamsungBrowser/, ['Samsung Internet', 'SamsungBrowser']], [/FxiOS/, ['Firefox', 'FxiOS']], [/Firefox/, ['Firefox', 'Firefox']], [/CriOS/, ['Chrome', 'CriOS']], [/Chrome/, ['Chrome', 'Chrome']], [/Safari/, ['Safari', 'Version']]], ['', '-']);
+    return [name, ua.match(new RegExp(mark + '/([\\d.]+)'))?.[1]].filter(Boolean).join(' ');
   }
   function device(first) {
     const name = find([[/iPhone/, 'iPhone'], [/iPad/, 'iPad'], [/Android/, 'Android'], [/Mac/, 'Mac'], [/Windows/, 'Windows'], [/CrOS/, 'ChromeOS'], [/Linux/, 'Linux']], '分からない機器');
-    // Windows 11 は、ここでは13以上の番号になる
-    const release = first.uap === 'Windows' && first.uapv ? (parseInt(first.uapv) >= 13 ? '11' : '10') : first.uapv;
+    // Windows 11 は、ここでは13以上の番号になる。スマホの版は、ブラウザの名乗りにも入っている
+    const release = first.uap === 'Windows' && first.uapv ? (parseInt(first.uapv) >= 13 ? '11' : '10')
+      : first.uapv || ua.match(/(?:Android|iPhone OS|CPU OS) ([\d._]+)/)?.[1].replaceAll('_', '.');
     const more = [first.uam, [first.uaa, first.uab].filter(Boolean).join(' ')].filter(Boolean).join('、');
     return [name, release].filter(Boolean).join(' ') + (more ? `（${more}）` : '');
   }
