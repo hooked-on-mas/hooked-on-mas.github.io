@@ -5,14 +5,9 @@
   <path fill="none" stroke="#1d1d1b" d="M6 292h428M6 288h428M6 284h428M6 280h428M10 12v268M14 12v268M430 12v268M426 12v268"/>
   <path fill="#fff" stroke="#1d1d1b" stroke-width="1.5" d="M18 276V6c70-8 160-6 202 8 42-14 132-16 202-8v270c-70-8-160-6-202 8-42-14-132-16-202-8zM220 14v270"/>
   <g font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP','Noto Serif CJK JP',serif" font-size="12">
-    <g font-size="19" font-weight="700"><text x="122" y="132" text-anchor="middle">機械学習のための</text><text x="122" y="159" text-anchor="middle">線形代数入門</text><text x="240" y="48">目次</text></g>
-    <g font-weight="700"><text x="240" y="82">第1章</text><text x="280" y="82">線形代数の基礎</text><text x="406" y="82" text-anchor="end">2</text></g>
-    <g><text x="246" y="107">1.1</text><text x="280" y="107">ベクトルの基本操作</text><text x="406" y="107" text-anchor="end">2</text></g>
-    <g><text x="246" y="132">1.2</text><text x="280" y="132">行列の基礎</text><text x="406" y="132" text-anchor="end">5</text></g>
-    <g><text x="246" y="157">1.3</text><text x="280" y="157">行列の乗算</text><text x="406" y="157" text-anchor="end">7</text></g>
-    <g><text x="246" y="182">1.4</text><text x="280" y="182">逆行列と転置行列</text><text x="406" y="182" text-anchor="end">11</text></g>
-    <g><text x="246" y="207">1.5</text><text x="280" y="207">線形代数の応用例</text><text x="406" y="207" text-anchor="end">13</text></g>
-    <g font-weight="700"><text x="240" y="240">第2章</text><text x="280" y="240">行列の応用と逆行列</text><text x="406" y="240" text-anchor="end">17</text></g>
+    <g font-size="22" font-weight="700"><text x="119" y="134" text-anchor="middle">機械学習のための</text><text x="119" y="166" text-anchor="middle">線形代数入門</text><text x="240" y="60">目次</text></g>
+    <g font-size="15"><text x="240" y="112">第1章</text><text x="240" y="194">第2章</text></g>
+    <g font-size="18" font-weight="700"><text x="240" y="140">線形代数の基礎</text><text x="240" y="222">行列の応用と逆行列</text></g>
   </g>
 </g>
 <path fill="#fff" stroke="#1d1d1b" stroke-width="2.5" d="M8 26h176v178H8z"/>

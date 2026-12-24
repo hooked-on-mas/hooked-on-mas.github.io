@@ -5,6 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>作成したもの | hooked-on-mas</title>
 <meta name="description" content="hooked-on-masが作成したもの。360°写真ペーパークラフト Panorigami、AIに本を1冊書かせるツール AutoGenBook。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; connect-src https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com; base-uri 'none'; form-action 'none'">
+<!-- リンクを送ったときに出る絵と文。作品を足したら og.jpg も撮り直す -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="作成したもの | hooked-on-mas">
+<meta property="og:description" content="360°写真ペーパークラフト Panorigami、AIに本を1冊書かせるツール AutoGenBook。">
+<meta property="og:url" content="https://hooked-on-mas.github.io/">
+<meta property="og:image" content="https://hooked-on-mas.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <!-- sent.js は送った中身を見せるためのもので、数える count.js より先に読む -->
 <script src="sent.js"></script>
@@ -17,16 +28,22 @@
 </header>
 <main>
 <ul>
-  <!-- 作品を足すときは <li>…</li> を1つ写して、背景の色、リンク、名前、絵を変える。上にあるものほど上に出る。 -->
+  <!-- 作品を足すときは <li>…</li> を1つ写して、背景の色、リンク、名前、ボタンの文、絵を変える。上にあるものほど上に出る。 -->
   <li class="mat" style="--color: #2f5d52">
     <a href="https://hooked-on-mas.github.io/panorigami/">
-      <h2>360°写真<wbr>ペーパークラフト<br>Panorigami</h2>
+      <div>
+        <h2>360°写真<wbr>ペーパークラフト<br>Panorigami</h2>
+        <span class="go">使ってみる</span>
+      </div>
       <img src="img/panorigami.webp" width="1760" height="940" alt="印刷した型紙と、それを組み立てた立体">
     </a>
   </li>
   <li style="--color: #c2512f">
     <a href="https://github.com/hooked-on-mas/AutoGenBook">
-      <h2>AIに本を1冊<wbr>書かせるツール<br>AutoGenBook</h2>
+      <div>
+        <h2>AIに本を1冊<wbr>書かせるツール<br>AutoGenBook</h2>
+        <span class="go">GitHubで見る</span>
+      </div>
       <img src="img/autogenbook.svg" width="606" height="330" alt="「機械学習に関連のある線形代数の教科書」という1文と、そこからできた本">
     </a>
   </li>
@@ -45,7 +62,7 @@
   <div class="columns">
     <section class="yes">
       <h3>送ったもの</h3>
-      <p id="sent-none">記録はまだ送っていません。</p>
+      <p id="sent-none">記録を送ると、ここに出ます。</p>
       <dl id="sent-list"></dl>
     </section>
     <section class="no">
@@ -58,7 +75,7 @@
       </ul>
     </section>
   </div>
-  <p>場所は、Googleが通信元のIPアドレスから推測します。IPアドレスは、使ったあと捨てられます。Cookieの番号は、同じ人が何度も見たかを数えるためのもので、名前は分かりません。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleでの情報の扱い</a></p>
+  <p>場所は、Googleが通信元のIPアドレスから推測します。IPアドレスは使ったあとに捨てると、Googleは説明しています。Cookieの番号は、同じ人が何度も見たかを数えるためのもので、名前は分かりません。ほかに、訪問の回数と、ページを見ていた時間も送ります。<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Googleでの情報の扱い</a></p>
 </dialog>
 </body>
 </html>
